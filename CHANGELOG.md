@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 — 2026-12-08
+
+**Leaner AGENTS.md, plus checks that run.** Everyday rules stay inline; rarely triggered ones load on demand; formats and caps get a checker instead of a request.
+
+- **AGENTS.md: 2,829 → 1,521 words.** Every block rewritten shorter (`@2.1.0`). The worklog and decision formats, focus rule, memory rules and close checklist stay inline because every session uses them.
+- **New framework-owned files (strategy `framework-owned`, replaced on update):** `proto/rules/` (`mirrors.md`, `connections.md`, `milestones.md`, `caps.md`, `map.md`), read when the orient block's trigger table says so; `proto/bin/start` (the session-start read; notes the session's starting commit), `proto/bin/check` (worklog and decision formats, tags, DEC numbering and order, memory index and fact files, all caps), `proto/bin/close` (what the session still owes, judged against its starting commit); `proto/hooks/pre-commit`.
+- **Opt-ins (manifest `opt_ins`, asked at init, default off):** `commit-check` sets `core.hooksPath proto/hooks`, so commits touching `proto/` must pass `proto/bin/check --staged` (only entries added in that commit are format-checked). `claude-hooks` merges `.claude/settings.json`: SessionStart runs `proto/bin/start --hook` (also after compaction), Stop runs `proto/bin/close --hook`, which sends Claude back once to fix what is missing.
+- **Blocks removed (tombstoned):** `mirrors-lifecycle` and `connections-protocol`, now `proto/rules/mirrors.md` and `proto/rules/connections.md`. Blocks: 12 → 10.
+- `tests/check.sh` covers the scripts and the hook (run under dash and bash).
+- proto-init: copies framework-owned files, asks the opt-ins, runs the check before its commit. proto-update: replaces framework-owned files, offers opt-ins never asked, reports check problems without editing data.
+
 ## 2.0.0 — 2026-09-30
 
 **MAJOR: AGENTS.md is now the canonical protocol file; CLAUDE.md is the import shim.** The 1.12.0 arrangement was inverted: OpenCode reads AGENTS.md but does not expand `@` imports, so the old `@CLAUDE.md` shim left OpenCode sessions protocol-less. Claude Code *does* expand imports in CLAUDE.md — so the one harness that can follow a pointer now gets the pointer, and every AGENTS.md-native harness (OpenCode, Goose, Codex, …) gets the real file.
