@@ -9,6 +9,7 @@
     "worklog-protocol",
     "decisions-protocol",
     "memory-protocol",
+    "externals-protocol",
     "session-close-checklist",
     "change-discipline"
   ],
@@ -173,12 +174,12 @@
     {
       "name": "mirrors-lifecycle",
       "removed_in": "2.1.0",
-      "disposition": "delete — the rules moved to proto/rules/mirrors.md (installed as a framework-owned file); the orient block points there"
+      "disposition": "delete — the rules moved to proto/rules/mirrors.md (installed as a framework-owned file); a short inline summary lives in the new externals-protocol block"
     },
     {
       "name": "connections-protocol",
       "removed_in": "2.1.0",
-      "disposition": "delete — the rules moved to proto/rules/connections.md (installed as a framework-owned file); the orient block points there"
+      "disposition": "delete — the rules moved to proto/rules/connections.md (installed as a framework-owned file); a short inline summary lives in the new externals-protocol block"
     }
   ],
   "opt_ins": [

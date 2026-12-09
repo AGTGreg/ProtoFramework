@@ -17,8 +17,6 @@
 | Resuming older work | `grep -n "<tag>" proto/WORKLOG.md proto/archives/worklog-*.md`, then those entries |
 | A memory index line bears on the task | That fact file |
 | A file in `proto/context/` bears on the task | That file; refresh it if stale or contradicted |
-| Editing something whose live copy runs in an external system | `proto/rules/mirrors.md` |
-| Adding, using or verifying a system in `proto/connections.md` | `proto/rules/connections.md` |
 | Every Milestone item is checked | `proto/rules/milestones.md` |
 | A file passes its cap, or `proto/bin/check` reports one | `proto/rules/caps.md` |
 | Unsure where something belongs | `proto/rules/map.md` |
@@ -117,6 +115,13 @@ Durable facts live in `proto/memory/` in this repo, never in a harness's global 
 - Before adding one, grep the index and update the existing fact instead of adding a second. Changed → update the file; no longer true → delete the file and its index line. Same commit as the related work.
 - Fact file `proto/memory/<name>.md`: frontmatter `name: <name>`, `description: <one line>`, `metadata:` then `  type: project | feedback | reference`; a body of at most 20 lines ending with a `**How to apply:**` line.
 <!-- proto:end memory-protocol -->
+
+<!-- proto:begin externals-protocol@2.1.0 -->
+## Things that live outside this repo
+
+- **Mirrors.** Anything whose live version runs in an external system (an email template in a mail service, a hosted agent's prompt, a cloud workflow) is kept as a copy in `proto/mirrors/` and listed in `proto/mirrors/register.md`, never elsewhere in the repo. A change to it is "edited, NOT deployed" (say so in the worklog's Open state) until a human deploys it and it is verified. Before creating or changing a mirror, read `proto/rules/mirrors.md`.
+- **Connections.** Every external system this workspace reaches (task tracker, file share, API, server) gets a row in `proto/connections.md`, with where its credential lives and never the credential itself. Before adding, using or verifying a row, read `proto/rules/connections.md`.
+<!-- proto:end externals-protocol -->
 
 <!-- proto:begin change-discipline@2.1.0 -->
 ## Keeping the record sound
