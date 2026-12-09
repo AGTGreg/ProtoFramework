@@ -5,7 +5,7 @@ description: Update a proto-initialized project to the latest ProtoFramework —
 
 # proto-update
 
-Brings an initialized project's protocol blocks up to the template's versions. Touches ONLY the interiors of `<!-- proto:begin … -->` markers in AGENTS.md, plus `proto/VERSION` (and, during a MAJOR migration, exactly the files the CHANGELOG migration list names). Everything else — data files, modules, text outside markers — is project property and is never modified.
+Brings an initialized project's protocol blocks up to the template's versions. Touches ONLY the interiors of `<!-- proto:begin … -->` markers in AGENTS.md, the framework-owned files (manifest strategy `framework-owned`: `proto/bin/`, `proto/hooks/`, `proto/rules/`), plus `proto/VERSION` (and, during a MAJOR migration, exactly the files the CHANGELOG migration list names). Everything else — data files, modules, text outside markers — is project property and is never modified.
 
 ## Template source
 
@@ -29,12 +29,16 @@ Build and print the plan, then ask the owner to confirm:
 - **Swap:** every manifest block present in the target AGENTS.md with an older `@version` than the template's (compare marker to marker).
 - **Add:** every manifest block absent from the target — appended at the end of AGENTS.md in template order, together with any non-block sections the blocks depend on that are missing ("Worklog tags", "Convention pointers", "How to work with the owner" — same list proto-init uses).
 - **Remove:** every `removed_blocks` tombstone whose `removed_in` > T and whose block is still present — delete marker to marker; note the tombstone's disposition in the report.
+- **Files:** every `framework-owned` manifest entry that is missing or differs from the template → copy it (list each as added or replaced; a locally edited one is replaced too, so name it in the report).
+- **Opt-ins:** manifest `opt_ins` the project has not switched on and was never asked about (not named in any worklog entry) → list them with their `ask` line; switch one on only on the owner's yes, the same way proto-init does.
 - **Skip:** blocks already at the template version; blocks with a NEWER version than the template (warn — the project is partially ahead).
 
 ### 3. Apply
 
 - Swaps/removals replace or delete **from begin marker to end marker inclusive** — never a character outside them.
 - Placeholders inside newly added block text: fill from the project's existing content where evident (e.g. tags list already exists); otherwise leave a visible `<!-- TODO -->`.
+- Framework-owned files: copy wholesale; `chmod +x` under `proto/bin/` and `proto/hooks/`.
+- Run `sh proto/bin/check`. Problems in project data are the owner's to fix: list them in the report, never edit the data.
 - Write L into `proto/VERSION`. A legacy root `PROTO_VERSION` stamp → delete it (the stamp lives in `proto/` now).
 
 ### 4. Finish
@@ -47,7 +51,7 @@ Build and print the plan, then ask the owner to confirm:
 ## Guardrails (absolute)
 
 - NEVER modify text outside proto markers — the ownership rule says outside text wins, and this skill is why.
-- NEVER touch files under `proto/` other than `proto/VERSION`, and never module files — data files carry pointers, not protocol; there is nothing to update in them.
+- NEVER touch files under `proto/` other than `proto/VERSION` and the framework-owned files, and never module files — data files carry pointers, not protocol; there is nothing to update in them.
 - NEVER downgrade a block or `proto/VERSION`.
 - NEVER cross a MAJOR boundary without walking the CHANGELOG migration list with the owner first.
 - Dirty tree → stop. No exceptions.

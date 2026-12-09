@@ -13,7 +13,7 @@ Copies the versioned ProtoFramework template into the current project and custom
 2. Otherwise clone `https://github.com/AGTGreg/ProtoFramework` to a temp dir, strip `.git`.
 3. Clone fails (offline, no git) → say so and ask the user for a local path.
 
-Read `manifest.json` from the template root. It defines: the file copy plan (`core` + à-la-carte `modules`, each with an `offer` line saying when to propose it), per-file `strategy` (`merge-blocks` | `copy-if-absent`), the marked-block names, and the placeholder registry. The manifest is the authority — never hardcode the file or module list.
+Read `manifest.json` from the template root. It defines: the file copy plan (`core` + à-la-carte `modules`, each with an `offer` line saying when to propose it), per-file `strategy` (`merge-blocks` | `ensure-import` | `copy-if-absent` | `framework-owned`), the `opt_ins` (owner switches), the marked-block names, and the placeholder registry. The manifest is the authority — never hardcode the file or module list.
 
 ## Procedure (deterministic — follow in order)
 
@@ -32,6 +32,7 @@ Read `manifest.json` from the template root. It defines: the file copy plan (`co
 5. Local-only repo? (yes → add "commit freely, never add a remote or push" to the `{{HARD_RULES}}` list)
 6. Auto-fill sources: "Which external systems hold state for this project? (task tracker URL, knowledge base / wiki, none)" — whatever the user names drives step 3 and seeds `proto/connections.md`.
 7. Owner's working language? (default: English → fills `{{OWNER_LANGUAGE}}`)
+8. One question per entry in the manifest's `opt_ins`, using its `ask` line and offering its `suggest` value as the proposed answer (skip one whose `skip_when` applies, and say why). Nothing is switched on without the owner's explicit yes: each switch runs code on every commit or session.
 
 ### 2b. Module proposal (à la carte — no bundles)
 
@@ -56,7 +57,14 @@ For each entry in `core` + the selected modules:
 - **`copy-if-absent`**: destination exists → skip, record in report. Absent → copy (create parent dirs).
 - **`merge-blocks`** (AGENTS.md): destination absent → copy whole file. Exists → keep ALL existing content as-is, then append ONLY the `<!-- proto:begin … -->…<!-- proto:end … -->` blocks from the template that are not already present (match by block name anywhere in the file), in template order, at the end of the file. Also append the non-block sections the blocks depend on if no equivalent exists: "Worklog tags", "Convention pointers", "How to work with the owner". Never duplicate a block; never modify existing lines.
 - **`ensure-import`** (CLAUDE.md): destination absent → copy the template shim. Exists → append a `@AGENTS.md` line if none present; never modify anything else. An existing CLAUDE.md with real content → list it in the report with the suggestion to move that content into AGENTS.md (owner's call).
+- **`framework-owned`** (`proto/bin/*`, `proto/hooks/*`, `proto/rules/*`): copy, overwriting; `chmod +x` everything under `proto/bin/` and `proto/hooks/`.
 - After a merge into an existing AGENTS.md: if the pre-existing content includes project knowledge rather than rules of operation (current status, environment details, backlogs, architecture notes), leave it untouched but list each such section in the report with a suggested new home (`proto/STATE.md`, `proto/context/`, `proto/memory/`) — relocation is the owner's call, never automatic.
+
+### 4b. Opt-ins (only those the owner said yes to in question 8)
+
+- `commit-check` → run its `action` (`git config core.hooksPath proto/hooks`). The repo already has its own hooks → don't change `core.hooksPath`; offer to add `sh proto/bin/check --staged` to the existing pre-commit hook instead, and do it only on yes.
+- `claude-hooks` → apply `merge-hooks`: `.claude/settings.json` absent → copy the template; present → add each proto hook entry whose command is not already there, and change nothing else. Report the file as created or merged.
+- Record each answer in the report (on / off / not offered and why).
 
 ### 5. Codebase scan (skip for empty/new projects)
 
@@ -72,8 +80,9 @@ Walk the remaining unfilled placeholders and TODO markers relevant to the select
 2. Write the template's `PROTO_VERSION` value into the target's `proto/VERSION`.
 3. The copied WORKLOG.md's first entry: fill topic, modules, fill-sources; `{{INIT_TODOS}}` = the list of skipped/TODO items, or "None". `{{MODULES}}` = comma-separated selected module names, or "none".
 3b. Fill the copied STATE.md: As-of = today, Goal = the one-liner, Roadmap position from the interview (or "no stages"), Milestone = the current stage's must-land items from what's known (or "owner to define"), Next = the project's first real action (or "owner to define"), Waiting on = any blocking skipped items.
+3c. Run `sh proto/bin/check` and fix what it reports in the files this run wrote.
 4. `git add` exactly the files this run created/modified; commit: `Initialize project workspace with ProtoFramework vX.Y.Z (modules: <list or none>)`.
-5. Print the report: **created** / **merged** (blocks appended) / **skipped collisions** / **skipped by condition** / **TODOs remaining** / **auto-fill sources used**. Remind: "Protocols are live from the next session onward; this session should already follow them."
+5. Print the report: **created** / **merged** (blocks appended) / **skipped collisions** / **skipped by condition** / **TODOs remaining** / **auto-fill sources used**. Remind: "Protocols are live from the next session onward; this session should already follow them." Name the opt-ins left off and how to switch each on later.
 
 ## Guardrails (absolute)
 

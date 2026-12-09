@@ -1,5 +1,5 @@
 {
-  "proto_version": "2.0.0",
+  "proto_version": "2.1.0",
   "blocks": [
     "orient",
     "state-protocol",
@@ -9,8 +9,7 @@
     "worklog-protocol",
     "decisions-protocol",
     "memory-protocol",
-    "mirrors-lifecycle",
-    "connections-protocol",
+    "externals-protocol",
     "session-close-checklist",
     "change-discipline"
   ],
@@ -74,6 +73,51 @@
       "src": "core/archives/.gitkeep",
       "dest": "proto/archives/.gitkeep",
       "strategy": "copy-if-absent"
+    },
+    {
+      "src": "core/bin/check",
+      "dest": "proto/bin/check",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/bin/start",
+      "dest": "proto/bin/start",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/bin/close",
+      "dest": "proto/bin/close",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/hooks/pre-commit",
+      "dest": "proto/hooks/pre-commit",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/rules/mirrors.md",
+      "dest": "proto/rules/mirrors.md",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/rules/connections.md",
+      "dest": "proto/rules/connections.md",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/rules/milestones.md",
+      "dest": "proto/rules/milestones.md",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/rules/caps.md",
+      "dest": "proto/rules/caps.md",
+      "strategy": "framework-owned"
+    },
+    {
+      "src": "core/rules/map.md",
+      "dest": "proto/rules/map.md",
+      "strategy": "framework-owned"
     }
   ],
   "modules": [
@@ -116,7 +160,9 @@
   "strategies": {
     "merge-blocks": "Applies to AGENTS.md. If dest exists: keep ALL existing content, append the proto-marked blocks (and only them) below it; never duplicate a block that already exists (match by marker name). If dest absent: copy whole file.",
     "copy-if-absent": "Copy only if dest does not exist. On collision: skip and report — never overwrite.",
-    "ensure-import": "Dest absent → copy the template shim. Dest exists → append a line containing `@AGENTS.md` if no such line is present; never modify anything else."
+    "ensure-import": "Dest absent → copy the template shim. Dest exists → append a line containing `@AGENTS.md` if no such line is present; never modify anything else.",
+    "framework-owned": "The framework owns the file: copy it (overwrite on proto-update), keep the executable bit on proto/bin/* and proto/hooks/*. Project edits to these files are not supported.",
+    "merge-hooks": "Applies to .claude/settings.json. Dest absent → copy the template. Dest exists → add each template hook entry under hooks.<Event> unless an entry with the same command is already there; never change or remove anything else in the file."
   },
   "module_selection": "Modules are independent and à la carte — no bundles. proto-init proposes each module whose `offer` line matches what it learned about the project (type, codebase scan, interview answers); the user confirms the final set. Zero modules is valid.",
   "removed_blocks": [
@@ -124,6 +170,34 @@
       "name": "external-conventions",
       "removed_in": "1.7.0",
       "disposition": "delete — its principle line lives in the 'Convention pointers' section"
+    },
+    {
+      "name": "mirrors-lifecycle",
+      "removed_in": "2.1.0",
+      "disposition": "delete — the rules moved to proto/rules/mirrors.md (installed as a framework-owned file); a short inline summary lives in the new externals-protocol block"
+    },
+    {
+      "name": "connections-protocol",
+      "removed_in": "2.1.0",
+      "disposition": "delete — the rules moved to proto/rules/connections.md (installed as a framework-owned file); a short inline summary lives in the new externals-protocol block"
+    }
+  ],
+  "opt_ins": [
+    {
+      "name": "commit-check",
+      "suggest": "yes",
+      "action": "git config core.hooksPath proto/hooks",
+      "ask": "Switch on the commit check? Git will run proto/bin/check on every commit that touches proto/ or AGENTS.md, and block it until the record is fixed.",
+      "skip_when": "The repo already uses its own git hooks (core.hooksPath set, or a pre-commit file in .git/hooks): then offer to add `sh proto/bin/check --staged` to the existing pre-commit instead."
+    },
+    {
+      "name": "claude-hooks",
+      "suggest": "no",
+      "src": "core/claude/settings.json",
+      "dest": ".claude/settings.json",
+      "strategy": "merge-hooks",
+      "ask": "Switch on the Claude Code session hooks? Each session then starts with proto/bin/start already run (also after compaction), and Claude is asked to fix what proto/bin/close finds before it stops.",
+      "skip_when": "The project never runs in Claude Code."
     }
   ]
 }

@@ -49,7 +49,7 @@ Your protocol blocks get swapped to the latest version. **Your data is never tou
 
 ```
 your-project/
-├── AGENTS.md          ← the protocol (all rules live here)
+├── AGENTS.md          ← the protocol (the everyday rules)
 ├── CLAUDE.md          ← 2-line shim: imports AGENTS.md for Claude Code
 └── proto/
     ├── STATE.md       ← one screen: where the project stands, what's next
@@ -61,8 +61,13 @@ your-project/
     ├── context/       ← optional modules you pick at init
     │                     (architecture, environments, client, automations, docs)
     ├── archives/      ← rotated history
+    ├── rules/         ← rules read only when needed (mirrors, caps, milestones…)
+    ├── bin/           ← start · check · close (plain shell scripts)
+    ├── hooks/         ← optional git pre-commit check
     └── VERSION        ← installed framework version
 ```
+
+Optional, if you say yes at init: the commit check (`git config core.hooksPath proto/hooks`) and Claude Code session hooks in `.claude/settings.json`.
 
 Your code owns the repo root. The framework owns one folder and two small files.
 
@@ -70,7 +75,8 @@ Your code owns the repo root. The framework owns one folder and two small files.
 
 - **One source of truth.** All protocol text lives in `AGENTS.md` inside versioned blocks (`<!-- proto:begin … -->`). OpenCode, Goose and Codex read it natively; Claude Code reads it through the `CLAUDE.md` import shim.
 - **Blocks are framework-owned; everything else is yours.** `proto-update` swaps block interiors and never touches your data files, your custom sections, or your code.
-- **Sessions are cheap.** Orientation is one bounded command (~1k tokens), not a pile of file reads. Deeper reads happen only when a task actually needs them.
+- **Sessions are cheap.** `AGENTS.md` holds only the rules used every session; the rest sits in `proto/rules/` and is read when a trigger fires. Orientation is one bounded command (`sh proto/bin/start`).
+- **Checked, not just written.** `proto/bin/check` verifies formats and caps; `proto/bin/close` lists what the session still owes. Switch on the commit hook and every commit is checked; switch on the Claude Code hooks and every session starts oriented and is asked to close properly. Plain shell, no runtime to install.
 - **The agent behaves.** Grounding rules (no assumptions, name your sources, push back with reasons) and plain-language rules (direct answers under 50 words, confidence %) are baked into the protocol — they apply no matter which agent or whose machine.
 
 ## Updating & versioning (maintainers)
