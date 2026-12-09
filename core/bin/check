@@ -90,6 +90,16 @@ entries() {  # entries <file> <kind>  (kind: worklog | decisions)
         e(0, "the top entry is DEC-" first " but DEC-" max " exists; newest entries go first, directly under ---")
     }'
 }
+# Past entries never change: a heading that leaves the file must reappear unchanged, in the
+# file itself or in proto/archives/ (rotation). Compared with the last commit.
+removed() {
+  if [ "$stg" = 1 ]; then git diff --cached -U0 -- "$1"; else git diff HEAD -U0 -- "$1" 2>/dev/null; fi |
+    sed -n 's/^-\(## .*\)$/\1/p'
+}
+archives() {
+  if [ "$stg" = 1 ]; then for a in $(git ls-files -- proto/archives); do git show ":$a"; done
+  else cat proto/archives/*.md 2>/dev/null; fi
+}
 for f in proto/WORKLOG.md proto/decisions.md; do
   has "$f" || continue
   [ -n "$(src "$f")" ] || continue
@@ -98,6 +108,16 @@ for f in proto/WORKLOG.md proto/decisions.md; do
   kind=worklog; [ "$f" = proto/decisions.md ] && kind=decisions
   out=$(entries "$f" "$kind")
   [ -n "$out" ] && err "$out"
+  gone=$(removed "$f")
+  if [ -n "$gone" ]; then
+    keep="$(src "$f")
+$(archives)"
+    out=$(printf '%s\n' "$gone" | while IFS= read -r h; do
+      printf '%s\n' "$keep" | grep -qxF -- "$h" ||
+        echo "$f: the heading \"$h\" was changed or removed; past entries never change (rotation moves them unchanged into proto/archives/)"
+    done)
+    [ -n "$out" ] && err "$out"
+  fi
 done
 
 # --- memory: index cap, index <-> files, fact-file format

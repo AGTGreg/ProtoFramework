@@ -105,6 +105,15 @@ awk -v E="## $today 10:00 — bad [tags: nope]
 git add proto/WORKLOG.md
 expect "hook blocks a bad new entry" 1 'unknown tag "nope"' git commit -qm bad
 git commit -q --no-verify -m "legacy bad entry"
+cp proto/WORKLOG.md wl.bak
+sed -i 's/^## 2026-01-01 — Initialized/ — Initialized/' proto/WORKLOG.md && git add proto/WORKLOG.md
+expect "hook blocks a damaged past heading" 1 'was changed or removed' git commit -qm damage
+mkdir -p proto/archives && cp wl.bak proto/WORKLOG.md
+awk '/^## 2026-01-01/ { skip = 1 } !skip' wl.bak > proto/WORKLOG.md
+sed -n '/^## 2026-01-01/,$p' wl.bak > proto/archives/worklog-2026-01.md
+git add proto/WORKLOG.md proto/archives
+expect "rotation into the archive passes" 0 "" git commit -qm rotate
+git reset -q --hard HEAD~1 && rm -f wl.bak
 printf '\nNote.\n' >> proto/IDEAS.md 2>/dev/null || printf 'Note.\n' > proto/IDEAS.md
 git add proto/IDEAS.md
 expect "old bad entries never block a later commit" 0 "" git commit -qm ideas
