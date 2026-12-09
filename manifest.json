@@ -185,12 +185,14 @@
   "opt_ins": [
     {
       "name": "commit-check",
+      "suggest": "yes",
       "action": "git config core.hooksPath proto/hooks",
       "ask": "Switch on the commit check? Git will run proto/bin/check on every commit that touches proto/ or AGENTS.md, and block it until the record is fixed.",
       "skip_when": "The repo already uses its own git hooks (core.hooksPath set, or a pre-commit file in .git/hooks): then offer to add `sh proto/bin/check --staged` to the existing pre-commit instead."
     },
     {
       "name": "claude-hooks",
+      "suggest": "no",
       "src": "core/claude/settings.json",
       "dest": ".claude/settings.json",
       "strategy": "merge-hooks",
